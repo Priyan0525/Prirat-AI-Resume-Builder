@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+﻿import { useMemo, useRef, useState } from 'react'
 
-const API_URL = 'http://127.0.0.1:8000/upload-resume'
+const API_URL = '/api/upload-resume'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -298,7 +298,7 @@ function ATSAnalyzer() {
                         <span className="ats-file-name">
                           {result.filename}
                           {analysis.job_title_detected
-                            ? ` · ${analysis.job_title_detected}`
+                            ? ` Â· ${analysis.job_title_detected}`
                             : ''}
                         </span>
                       </div>
@@ -462,7 +462,7 @@ function ATSAnalyzer() {
                     {Object.entries(analysis.sections_found).map(([section, found]) => (
                       <div className="ats-section-item" key={section}>
                         <span className={found ? 'ats-status found' : 'ats-status missing'}>
-                          {found ? '✓' : '✕'}
+                          {found ? 'âœ“' : 'âœ•'}
                         </span>
                         <span>{formatLabel(section)}</span>
                         <strong className={found ? 'found-text' : 'missing-text'}>
@@ -556,3 +556,4 @@ function ATSAnalyzer() {
 }
 
 export default ATSAnalyzer
+
