@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { login, register } from './authApi'
+import { registrationError } from './authValidation'
 import './AuthPage.css'
 
 function passwordScore(password) {
@@ -36,8 +37,9 @@ function AuthPage({ mode, onSwitch, onAuthenticated, notice = '' }) {
         setError('Your passwords do not match.')
         return
       }
-      if (strength < 3) {
-        setError('Use at least 8 characters with a letter and a number.')
+      const validationMessage = registrationError(name, email, password)
+      if (validationMessage) {
+        setError(validationMessage)
         return
       }
       if (!acceptedTerms) {
