@@ -1,6 +1,5 @@
 ﻿import { useMemo, useRef, useState } from 'react'
-
-const API_URL = '/api/upload-resume'
+import { uploadResumeForAnalysis } from './atsApi'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -32,15 +31,6 @@ function scoreTone(score) {
     return { color: '#d97706', label: 'Needs Improvement' }
   }
   return { color: '#dc2626', label: 'Low Job Match' }
-}
-
-function parseErrorDetail(detail, fallback) {
-  if (!detail) return fallback
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg || JSON.stringify(item)).join(' ')
-  }
-  return fallback
 }
 
 function ATSAnalyzer() {
@@ -92,42 +82,22 @@ function ATSAnalyzer() {
     setResult(null)
     setTab('overview')
 
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append(
-      'job_description',
-      jobTitle.trim()
-        ? `Job Title: ${jobTitle.trim()}\n\n${jobDescription.trim()}`
-        : jobDescription.trim()
-    )
-
     try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        body: formData
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          parseErrorDetail(data.detail, 'Resume analysis failed.')
-        )
-      }
-
-      if (!data.analysis) {
-        throw new Error('Analysis data was not returned by the server.')
-      }
-
+      const data = await uploadResumeForAnalysis(
+        file,
+        jobDescription,
+        jobTitle
+      )
       setResult(data)
     } catch (err) {
-      setError(err.message || 'Could not connect to backend.')
+      setError(err.message || 'Resume analysis failed. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
   const analysis = result?.analysis
+  const aiAnalysis = analysis?.ai_analysis
   const score = analysis?.ats_score ?? 0
   const tone = scoreTone(score)
   const coverage = analysis?.keyword_coverage ?? (
@@ -495,19 +465,67 @@ function ATSAnalyzer() {
 
           {tab === 'coach' && (
             <>
+              {analysis.ai_status === 'unavailable' && (
+                <div className="ats-result-card">
+                  <h3>AI coaching unavailable</h3>
+                  <p>
+                    The rule-based ATS results are available, but AI coaching
+                    could not be completed for this request.
+                  </p>
+                </div>
+              )}
+
+              {aiAnalysis?.strengths?.length > 0 && (
+                <div className="ats-result-card">
+                  <h3>Resume Strengths</h3>
+                  {aiAnalysis.strengths.map((strength) => (
+                    <p key={strength}>{strength}</p>
+                  ))}
+                </div>
+              )}
+
+              {(aiAnalysis?.weaknesses || aiAnalysis?.skill_gaps)?.length > 0 && (
+                <div className="ats-result-card">
+                  <h3>Potential Skill Gaps</h3>
+                  {(aiAnalysis.weaknesses || aiAnalysis.skill_gaps).map((gap, index) => (
+                    <p key={gap.skill || gap.title || index}>
+                      {typeof gap === 'string'
+                        ? gap
+                        : `${gap.skill || gap.title || 'Gap'}${gap.reason ? `: ${gap.reason}` : ''}`}
+                    </p>
+                  ))}
+                </div>
+              )}
+
               <div className="ats-result-card">
                 <h3>AI Insights</h3>
+                {aiAnalysis?.match_summary && <p>{aiAnalysis.match_summary}</p>}
                 {(analysis.ai_insights || []).length > 0 ? (
                   analysis.ai_insights.map((insight) => (
                     <p key={insight}>{insight}</p>
                   ))
                 ) : (
-                  <p>
-                    Tailor your summary and top bullets to this job, keep truthful
-                    wording, and lead with measurable results.
-                  </p>
+                  <p>No AI insights were returned by the backend.</p>
                 )}
               </div>
+
+              {aiAnalysis?.keyword_recommendations?.length > 0 && (
+                <div className="ats-result-card">
+                  <h3>Keyword Recommendations</h3>
+                  {aiAnalysis.keyword_recommendations.map((keyword) => (
+                    <p key={keyword}>{keyword}</p>
+                  ))}
+                </div>
+              )}
+
+              {aiAnalysis?.improvement_plan?.length > 0 && (
+                <div className="ats-result-card">
+                  <h3>Improvement Suggestions</h3>
+                  {aiAnalysis.improvement_plan.map((suggestion) => (
+                    <p key={suggestion}>{suggestion}</p>
+                  ))}
+                </div>
+              )}
 
               <div className="ats-result-card">
                 <h3>Rewrite Examples</h3>
@@ -516,6 +534,18 @@ function ATSAnalyzer() {
                     <strong>{item.issue}</strong>
                     <p><span>Before</span> {item.before}</p>
                     <p><span>After</span> {item.after}</p>
+                  </div>
+                ))}
+                {(aiAnalysis?.rewrite_suggestions || []).map((item, index) => (
+                  <div
+                    className="ats-rewrite"
+                    key={`${item.section || 'rewrite'}-${index}`}
+                  >
+                    <strong>{item.section || 'Suggested rewrite'}</strong>
+                    {item.original_issue && <p>{item.original_issue}</p>}
+                    {item.suggested_version && (
+                      <p><span>Suggestion</span> {item.suggested_version}</p>
+                    )}
                   </div>
                 ))}
               </div>

@@ -14,6 +14,7 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 MODEL_NAME = "gemini-3.8-flash"
+GEMINI_HTTP_TIMEOUT_MS = 30_000
 
 
 def analyze_resume_with_gemini(
@@ -32,7 +33,10 @@ def analyze_resume_with_gemini(
     if not job_description.strip():
         raise ValueError("Job description cannot be empty.")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=GEMINI_HTTP_TIMEOUT_MS)
+    )
 
     prompt = f"""
 You are an expert technical recruiter and resume improvement assistant.

@@ -29,10 +29,14 @@ Other auth settings have code defaults and usually do not need to be set:
 Only enable `TRUST_PROXY` when the backend accepts forwarded IP headers from a
 trusted proxy. `GEMINI_MODEL` selects the optional AI model.
 
-The authentication router is served through a Vercel function at
-`frontend/api/auth/[...path].js`. Set the Vercel project's root directory to
-`frontend` and configure the server-side environment variable
-`RENDER_BACKEND_URL` to the Render service's HTTPS origin (without an API path).
+Authentication and resume uploads are forwarded through Vercel functions at
+`frontend/api/auth/[...path].js` and `frontend/api/upload-resume.js`. Set the
+Vercel project's root directory to `frontend` and configure the server-side
+environment variable `RENDER_BACKEND_URL` to the Render service's HTTPS origin
+(without an API path). In local development, Vite rewrites
+`/api/upload-resume` to the backend's `/upload-resume` endpoint.
+The resume upload function allows up to 60 seconds; its timeout should remain
+within the maximum duration available to the Vercel project.
 For AI Job Matching, set the Vercel build environment variable
 `VITE_BACKEND_URL` to that same Render origin; this feature calls `/jobs`
 directly. The backend's `FRONTEND_ORIGINS` must include the deployed Vercel

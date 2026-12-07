@@ -1,7 +1,8 @@
 ﻿export const config = {
   api: {
     bodyParser: false
-  }
+  },
+  maxDuration: 60
 }
 
 const HEADERS_TO_DROP = new Set([
@@ -15,10 +16,17 @@ const HEADERS_TO_DROP = new Set([
   'accept-encoding'
 ])
 
-export default async function handler(request, response) {
+export const UPLOAD_PROXY_TIMEOUT_MS = 45_000
+
+export async function proxyResumeUpload(
+  request,
+  response,
+  { timeoutMs = UPLOAD_PROXY_TIMEOUT_MS, fetchImpl = fetch } = {}
+) {
   if (request.method !== 'POST') {
     response.statusCode = 405
     response.setHeader('Allow', 'POST')
+    response.setHeader('Content-Type', 'application/json')
     response.end(JSON.stringify({ detail: 'Method not allowed.' }))
     return
   }
@@ -27,6 +35,7 @@ export default async function handler(request, response) {
 
   if (!configuredBackendUrl) {
     response.statusCode = 503
+    response.setHeader('Content-Type', 'application/json')
     response.end(JSON.stringify({
       detail: 'RENDER_BACKEND_URL is not configured.'
     }))
@@ -45,6 +54,7 @@ export default async function handler(request, response) {
     targetUrl = new URL('/upload-resume', backendUrl)
   } catch {
     response.statusCode = 500
+    response.setHeader('Content-Type', 'application/json')
     response.end(JSON.stringify({
       detail: 'RENDER_BACKEND_URL must be a valid URL.'
     }))
@@ -63,12 +73,16 @@ export default async function handler(request, response) {
     }
   }
 
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), timeoutMs)
+
   try {
-    const upstream = await fetch(targetUrl, {
+    const upstream = await fetchImpl(targetUrl, {
       method: 'POST',
       headers,
       body: request,
-      duplex: 'half'
+      duplex: 'half',
+      signal: controller.signal
     })
 
     response.statusCode = upstream.status
@@ -80,11 +94,25 @@ export default async function handler(request, response) {
 
     response.end(Buffer.from(await upstream.arrayBuffer()))
   } catch (error) {
+    if (controller.signal.aborted || error.name === 'AbortError') {
+      response.statusCode = 504
+      response.setHeader('Content-Type', 'application/json')
+      response.end(JSON.stringify({
+        detail: 'Resume analysis timed out. Please try again.'
+      }))
+      return
+    }
     console.error('Resume upload proxy failed:', error)
     response.statusCode = 502
     response.setHeader('Content-Type', 'application/json')
     response.end(JSON.stringify({
       detail: 'The resume analysis backend could not be reached.'
     }))
+  } finally {
+    clearTimeout(timeout)
   }
+}
+
+export default function handler(request, response) {
+  return proxyResumeUpload(request, response)
 }

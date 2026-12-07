@@ -9,6 +9,11 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       proxy: {
+        '/api/upload-resume': {
+          target: backend,
+          changeOrigin: true,
+          rewrite: (path) => path.replace('/api/upload-resume', '/upload-resume'),
+        },
         '/api': {
           target: backend,
           changeOrigin: true,

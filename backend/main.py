@@ -1,3 +1,4 @@
+import asyncio
 import fastapi
 import os
 import uuid
@@ -46,6 +47,9 @@ app = fastapi.FastAPI(
 
 app.include_router(auth_router)
 app.include_router(interview_router)
+
+AI_ANALYSIS_TIMEOUT_SECONDS = 35
+MAX_RESUME_BYTES = 10 * 1024 * 1024
 
 
 # --------------------------------------------------
@@ -126,7 +130,7 @@ async def upload_resume(
         )
 
     # Read uploaded file
-    contents = await file.read()
+    contents = await file.read(MAX_RESUME_BYTES + 1)
 
     # Validate PDF signature
     if not contents.startswith(b"%PDF"):
@@ -136,7 +140,7 @@ async def upload_resume(
         )
 
     # Validate file size (10 MB)
-    if len(contents) > 10 * 1024 * 1024:
+    if len(contents) > MAX_RESUME_BYTES:
         raise fastapi.HTTPException(
             status_code=413,
             detail="Resume file must be smaller than 10 MB."
@@ -160,7 +164,10 @@ async def upload_resume(
             f.write(contents)
 
         # Extract resume text
-        extracted_text = extract_text_from_pdf(file_path)
+        extracted_text = await asyncio.to_thread(
+            extract_text_from_pdf,
+            file_path
+        )
 
         if not extracted_text.strip():
             raise fastapi.HTTPException(
@@ -169,21 +176,29 @@ async def upload_resume(
             )
 
         # Rule-based ATS analysis
-        analysis = analyze_resume(
+        analysis = await asyncio.to_thread(
+            analyze_resume,
             extracted_text,
             job_description
         )
 
         # Gemini AI analysis
         try:
-            ai_analysis = analyze_resume_with_gemini(
-                extracted_text,
-                job_description
+            ai_analysis = await asyncio.wait_for(
+                asyncio.to_thread(
+                    analyze_resume_with_gemini,
+                    extracted_text,
+                    job_description
+                ),
+                timeout=AI_ANALYSIS_TIMEOUT_SECONDS
             )
 
             analysis["ai_analysis"] = ai_analysis
             analysis["ai_status"] = "success"
 
+        except asyncio.TimeoutError:
+            analysis["ai_analysis"] = None
+            analysis["ai_status"] = "unavailable"
         except Exception as error:
             print(f"Gemini analysis unavailable: {error}")
 
