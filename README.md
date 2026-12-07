@@ -33,6 +33,10 @@ The authentication router is served through a Vercel function at
 `frontend/api/auth/[...path].js`. Set the Vercel project's root directory to
 `frontend` and configure the server-side environment variable
 `RENDER_BACKEND_URL` to the Render service's HTTPS origin (without an API path).
+For AI Job Matching, set the Vercel build environment variable
+`VITE_BACKEND_URL` to that same Render origin; this feature calls `/jobs`
+directly. The backend's `FRONTEND_ORIGINS` must include the deployed Vercel
+origin for browser CORS.
 Keep `VITE_API_BASE_URL` unset or set it to the frontend's own origin so browser
 requests use the same-origin proxy; do not point it directly at Render when
 using this cookie-based setup. Redeploy Vercel after changing build-time

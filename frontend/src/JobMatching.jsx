@@ -1,8 +1,8 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { fetchJobListings } from './jobApi'
 import './JobMatching.css'
 
-const API_URL = 'http://127.0.0.1:8000/jobs'
 const SAVED_JOBS_KEY = 'ai_ats_saved_jobs'
 
 const JOB_CATEGORIES = [
@@ -131,9 +131,13 @@ function JobMatching() {
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState(null)
   const [sourceErrors, setSourceErrors] = useState([])
+  const activeLoad = useRef(false)
 
   // Load jobs from backend
   const loadJobs = useCallback(async (manualRefresh = false) => {
+    if (activeLoad.current) return
+    activeLoad.current = true
+
     try {
       if (manualRefresh) {
         setRefreshing(true)
@@ -143,23 +147,7 @@ function JobMatching() {
 
       setError('')
 
-      const response = await fetch(API_URL, {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json'
-        },
-        cache: 'no-store'
-      })
-
-      if (!response.ok) {
-        throw new Error(`Job API error: HTTP ${response.status}`)
-      }
-
-      const data = await response.json()
-
-      if (!data.success || !Array.isArray(data.jobs)) {
-        throw new Error('Unexpected response received from the job API.')
-      }
+      const data = await fetchJobListings()
 
       setJobs(data.jobs)
       setSourceErrors(
@@ -175,6 +163,7 @@ function JobMatching() {
     } finally {
       setLoading(false)
       setRefreshing(false)
+      activeLoad.current = false
     }
   }, [])
 
@@ -527,7 +516,11 @@ function JobMatching() {
       {/* API ERROR */}
       {!loading && error && (
         <section className="jm-message jm-error">
-          <h3>Unable to retrieve job listings</h3>
+          <h3>
+            {jobs.length > 0
+              ? 'Unable to refresh job listings'
+              : 'Unable to retrieve job listings'}
+          </h3>
 
           <p>{error}</p>
 
@@ -551,7 +544,7 @@ function JobMatching() {
       )}
 
       {/* RESULTS */}
-      {!loading && !error && (
+      {!loading && (!error || jobs.length > 0) && (
         <>
           <section className="jm-results-heading">
             <div>
@@ -573,11 +566,14 @@ function JobMatching() {
 
           {filteredJobs.length === 0 ? (
             <section className="jm-message">
-              <h3>No matching jobs found</h3>
+              <h3>{jobs.length === 0 ? 'No current job listings' : 'No matching jobs found'}</h3>
 
               <p>
-                Try changing your company name, search terms or filters.
-                Only companies with jobs in the retrieved feeds can return results.
+                {jobs.length === 0
+                  ? sourceErrors.length > 0
+                    ? 'No listings were returned from the available feeds, and some company sources could not be checked. Refresh to try again.'
+                    : 'The company feeds were checked successfully, but they currently have no listings matching India.'
+                  : 'Try changing your company name, search terms or filters. Only companies with jobs in the retrieved feeds can return results.'}
               </p>
 
               <button
