@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Studio — Next-Gen Interview Prep</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Subtle background grid pattern */
+    .bg-grid-pattern {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/30">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-white">AI Interview<span class="text-brand-500">Studio</span></span>
+          <span class="text-[10px] block font-mono text-slate-400 uppercase tracking-widest">Interactive Prep Engine</span>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#practice" class="hover:text-white transition">Practice Modes</a>
+        <a href="#simulator" class="hover:text-white transition">Live Simulator</a>
+        <a href="#coming-soon" class="flex items-center gap-1.5 hover:text-white transition">
+          Roadmap 
+          <span class="px-2 py-0.5 rounded-full text-[10px] bg-brand-500/20 text-brand-300 font-mono">Coming Next</span>
+        </a>
+      </nav>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-3">
+        <button onclick="scrollToSimulator()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm transition shadow-md shadow-brand-600/30 flex items-center gap-2">
+          <span>Start Practice</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- ================= HERO SECTION ================= -->
+    <section class="relative pt-20 pb-20 overflow-hidden bg-grid-pattern">
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/80 to-slate-950"></div>
+      
+      <div class="relative max-w-5xl mx-auto px-4 text-center">
+        <!-- Floating Pill Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-300 mb-6 shadow-inner">
+          <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          AI-Powered Dynamic Questioning Engine
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-[1.15]">
+          Crack Technical, HR & <br class="hidden sm:inline" />
+          <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-400 via-indigo-300 to-purple-400">
+            Company-Specific Interviews
+          </span>
+        </h1>
+
+        <p class="mt-6 text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+          Prepare with contextual, real-time AI practice sessions. Simulate realistic pressure, refine answers with instant critique, and land your dream offer.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="scrollToSimulator()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+            Launch Free Session
+          </button>
+          <a href="#coming-soon" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium transition flex items-center justify-center gap-2">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+            View Coming Next Features
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRACTICE MODES ================= -->
+    <section id="practice" class="py-20 border-t border-slate-800/80 bg-slate-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <h2 class="text-xs uppercase font-mono text-brand-400 font-semibold tracking-wider">Practice Domains</h2>
+          <p class="text-3xl font-bold text-white mt-2">Tailored for Every Interview Stage</p>
+          <p class="text-slate-400 mt-2 text-sm">Choose your focus area and let AI generate tailored scenarios.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- Card 1: Technical -->
+          <div class="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 transition-all hover:-translate-y-1 group">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-5 group-hover:bg-indigo-500 group-hover:text-white transition">
+              <i data-lucide="code-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Technical Interviews</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">
+              Algorithms, Data Structures, System Design, and Framework queries. Drill down edge cases and code complexities.
+            </p>
+            <ul class="text-xs text-slate-400 space-y-2 mb-6">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Big-O & Complexity Breakdown</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Scalability & Distributed Systems</li>
+            </ul>
+            <button onclick="setInterviewType('Technical: Distributed Caching in System Design')" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white font-medium text-xs transition">Select Technical</button>
+          </div>
+
+          <!-- Card 2: HR & Behavioral -->
+          <div class="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-purple-500/50 transition-all hover:-translate-y-1 group">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-5 group-hover:bg-purple-500 group-hover:text-white transition">
+              <i data-lucide="user-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">HR & Behavioral</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">
+              Master the STAR method. Answer conflict resolution, leadership questions, and cultural fit queries with clarity.
+            </p>
+            <ul class="text-xs text-slate-400 space-y-2 mb-6">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> STAR Method Structuring</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Tone, Sentiment & Soft Skills</li>
+            </ul>
+            <button onclick="setInterviewType('HR: Handling Conflict in Cross-Functional Teams')" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-purple-600 text-slate-200 hover:text-white font-medium text-xs transition">Select HR</button>
+          </div>
+
+          <!-- Card 3: Company-Specific -->
+          <div class="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-emerald-500/50 transition-all hover:-translate-y-1 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-5 group-hover:bg-emerald-500 group-hover:text-white transition">
+              <i data-lucide="building" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Company-Specific</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">
+              Trained on past interview patterns from FAANG, Unicorns, and Consulting firms (Google, Amazon Leadership Principles, etc.).
+            </p>
+            <ul class="text-xs text-slate-400 space-y-2 mb-6">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Amazon 16 Leadership Principles</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Google 'Googliness' & Coding Bars</li>
+            </ul>
+            <button onclick="setInterviewType('Company-Specific: Amazon Leadership Principles')" class="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white font-medium text-xs transition">Select Company Round</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE SIMULATOR (DEMO) ================= -->
+    <section id="simulator" class="py-20 bg-slate-900/40 border-t border-slate-800 relative">
+      <div class="max-w-4xl mx-auto px-4">
+        
+        <div class="text-center mb-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-brand-500/10 text-brand-400 border border-brand-500/20">
+            <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Interactive Practice Sandbox
+          </span>
+          <h2 class="text-3xl font-bold text-white mt-3">Try a Practice Question</h2>
+        </div>
+
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+          <!-- Top bar -->
+          <div class="px-6 py-4 bg-slate-850 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex gap-1.5">
+                <div class="w-3 h-3 rounded-full bg-rose-500/80"></div>
+                <div class="w-3 h-3 rounded-full bg-amber-500/80"></div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500/80"></div>
+              </div>
+              <span id="activeTopicBadge" class="text-xs font-mono text-slate-400 bg-slate-800 px-2.5 py-1 rounded">Topic: Technical System Design</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> AI Examiner Active
+            </div>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="p-6 space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full bg-brand-600 flex-shrink-0 flex items-center justify-center text-white">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-xs font-mono text-slate-400 mb-1">AI Interviewer asked:</p>
+                <p id="interviewerPrompt" class="text-white text-base font-medium">
+                  "How would you design a distributed cache invalidation strategy to prevent stale data across geographically distributed replicas?"
+                </p>
+              </div>
+            </div>
+
+            <!-- User Response Area -->
+            <div class="space-y-2">
+              <label for="userResponse" class="text-xs font-mono text-slate-400 flex justify-between items-center">
+                <span>Your Answer:</span>
+                <span class="text-slate-500">Supports text or bullet points</span>
+              </label>
+              <textarea id="userResponse" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500" placeholder="State your approach, trade-offs, and architecture decisions here..."></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition">
+                  <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-400"></i> Voice Input
+                </button>
+                <button type="button" onclick="nextQuestion()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5 text-indigo-400"></i> Next Question
+                </button>
+              </div>
+              <button type="button" onclick="evaluateAnswer()" class="px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs transition flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Get Instant AI Feedback
+              </button>
+            </div>
+
+            <!-- Feedback Placeholder -->
+            <div id="feedbackResult" class="hidden mt-6 p-5 rounded-xl bg-slate-950 border border-brand-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-1.5">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-brand-400"></i> AI Instant Evaluation
+                </span>
+                <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">Score: 88/100</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed" id="feedbackText">
+                Strong structured approach! You correctly highlighted write-through caching and Redis pub/sub for invalidation. To make it a top 1% response, mention consistency models (Eventual vs Strong) and TTL decay.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= COMING NEXT (ROADMAP) ================= -->
+    <section id="coming-soon" class="py-24 border-t border-slate-850 bg-slate-950 relative overflow-hidden">
+      <!-- Glow ambient background -->
+      <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-purple-500/10 text-purple-400 border border-purple-500/20 mb-3">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i> IN ACTIVE DEVELOPMENT
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Coming Next to AI Interview Studio</h2>
+          <p class="text-slate-400 mt-3 text-sm">We are expanding from single-question practice sessions to full-length simulations and rigorous assessment tools.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- Next Feature 1: Mock Interviews -->
+          <div class="relative p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 overflow-hidden">
+            <div class="absolute top-3 right-3 text-[10px] font-mono tracking-wider font-semibold uppercase bg-brand-500/20 text-brand-300 px-2.5 py-0.5 rounded-full">
+              Q3 Release
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center mb-6">
+              <i data-lucide="video" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Mock Interviews</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+              Full-length 45-minute simulated rounds with conversational AI avatars. Handles adaptive follow-up questions, interruptions, and real-time pressure.
+            </p>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
+              <i data-lucide="mic-2" class="w-4 h-4 text-brand-400 flex-shrink-0"></i>
+              <span>Speech recognition & emotion detection</span>
+            </div>
+          </div>
+
+          <!-- Next Feature 2: Mock Tests -->
+          <div class="relative p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 overflow-hidden">
+            <div class="absolute top-3 right-3 text-[10px] font-mono tracking-wider font-semibold uppercase bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full">
+              Q3 Release
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-6">
+              <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Mock Tests</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+              Timed coding sandboxes, aptitude tests, and multiple-choice skill rounds with strict test proctoring constraints to simulate OA (Online Assessments).
+            </p>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
+              <i data-lucide="code" class="w-4 h-4 text-indigo-400 flex-shrink-0"></i>
+              <span>In-browser IDE with automated test cases</span>
+            </div>
+          </div>
+
+          <!-- Next Feature 3: Interview Reports -->
+          <div class="relative p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 overflow-hidden">
+            <div class="absolute top-3 right-3 text-[10px] font-mono tracking-wider font-semibold uppercase bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">
+              Q4 Release
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6">
+              <i data-lucide="file-bar-chart" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Interview Reports</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+              Detailed competency radar charts, sentiment breakdowns, filler-word frequency, and custom action plans tailored to your target company.
+            </p>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+              <span>Readiness percentile vs real candidates</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Waitlist Callout -->
+        <div class="mt-14 max-w-xl mx-auto text-center">
+          <p class="text-sm text-slate-300 mb-3">Want early access to Mock Interviews & Reports?</p>
+          <div class="flex gap-2">
+            <input type="email" placeholder="Enter your email" class="w-full bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500" />
+            <button class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold whitespace-nowrap transition">Notify Me</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-slate-800/70 bg-slate-950 py-10">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4 text-brand-400"></i>
+        <span>© <span id="year"></span> AI Interview Studio. Built for engineers & leaders.</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#practice" class="hover:text-white transition">Practice</a>
+        <a href="#simulator" class="hover:text-white transition">Sandbox</a>
+        <a href="#coming-soon" class="hover:text-white transition">Roadmap</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Auto set current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Scroll Helper
+    function scrollToSimulator() {
+      document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Question Bank for Simulator
+    const questions = [
+      {
+        topic: "Technical: System Design",
+        q: "How would you design a distributed cache invalidation strategy to prevent stale data across geographically distributed replicas?"
+      },
+      {
+        topic: "HR: Conflict Resolution",
+        q: "Tell me about a time you strongly disagreed with a tech lead or product manager. How did you resolve the conflict?"
+      },
+      {
+        topic: "Company-Specific: Amazon Leadership",
+        q: "Tell me about a time when you realized you needed to invent and simplify a business process. What was the impact?"
+      },
+      {
+        topic: "Technical: Coding & Algorithms",
+        q: "Given a streaming input of integers, describe an optimal data structure to compute the rolling median in O(1) or O(log k) time."
+      }
+    ];
+
+    let currentQIndex = 0;
+
+    function nextQuestion() {
+      currentQIndex = (currentQIndex + 1) % questions.length;
+      document.getElementById('interviewerPrompt').textContent = `"${questions[currentQIndex].q}"`;
+      document.getElementById('activeTopicBadge').textContent = `Topic: ${questions[currentQIndex].topic}`;
+      document.getElementById('feedbackResult').classList.add('hidden');
+      document.getElementById('userResponse').value = '';
+    }
+
+    function setInterviewType(topicString) {
+      document.getElementById('activeTopicBadge').textContent = `Topic: ${topicString}`;
+      document.getElementById('interviewerPrompt').textContent = `Practice question for [${topicString}] initialized. Please explain your approach and past experience.`;
+      document.getElementById('feedbackResult').classList.add('hidden');
+      scrollToSimulator();
+    }
+
+    function evaluateAnswer() {
+      const response = document.getElementById('userResponse').value.trim();
+      const feedbackBox = document.getElementById('feedbackResult');
+      const feedbackText = document.getElementById('feedbackText');
+
+      if (!response) {
+        alert("Please write a response first to receive AI evaluation!");
+        return;
+      }
+
+      feedbackBox.classList.remove('hidden');
+      feedbackText.textContent = "Analyzing structure, clarity, and depth... Great articulation! Your points address the primary bottleneck. Consider clarifying metric benchmarks or fallback strategies to strengthen the resolution.";
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

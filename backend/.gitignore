@@ -1,0 +1,36 @@
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded resumes
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Node dependencies and builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+
+# Deployment and logs
+.vercel/
+*.log
+
+# IDE settings
+.vscode/
